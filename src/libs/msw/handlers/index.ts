@@ -1,5 +1,5 @@
-import userHandler from "./users";
+import jobsHandler from "./jobs";
 
-const handlers = [...userHandler];
+const handlers = [...jobsHandler];
 
 export default handlers;
