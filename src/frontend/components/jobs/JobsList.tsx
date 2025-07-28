@@ -1,9 +1,6 @@
-import { Job } from "@/types/jobs";
 import JobItem from "./JobItem";
-
-interface JobsListProps {
-  filteredJobs: Job[];
-}
+import { useGetJobs } from "@/frontend/queries/jobs/useGetJobs";
+import { LoadingContent } from "../common";
 
 const EmptyJobList = () => {
   return (
@@ -16,22 +13,27 @@ const EmptyJobList = () => {
   );
 };
 
-const JobsList = ({ filteredJobs }: JobsListProps) => {
-  const hasJobs = filteredJobs.length > 0;
+const JobsList = () => {
+  const { data: jobs, isLoading } = useGetJobs();
+
+  if (isLoading) {
+    return <LoadingContent height="300px" />;
+  }
+  if (!jobs) return null;
 
   return (
     <section className="space-y-6" aria-label="채용 공고 목록">
-      {hasJobs ? (
+      {jobs.length > 0 ? (
         <>
           <p className="text-muted-foreground text-sm">
             현재{" "}
             <span className="text-[color:var(--primary)] font-semibold">
-              {filteredJobs.length}
+              {jobs.length}
             </span>
             개의 포지션을 모집 중이에요
           </p>
           <ul className="space-y-4">
-            {filteredJobs.map((job) => (
+            {jobs.map((job) => (
               <JobItem key={job.id} job={job} />
             ))}
           </ul>
