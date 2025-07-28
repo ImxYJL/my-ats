@@ -22,10 +22,10 @@ const JobsList = () => {
   if (!jobs) return null;
 
   return (
-    <section className="space-y-6" aria-label="채용 공고 목록">
+    <section className="space-y-6">
       {jobs.length > 0 ? (
         <>
-          <p className="text-muted-foreground text-sm">
+          <p className="text-muted-foreground text-lg">
             현재{" "}
             <span className="text-[color:var(--primary)] font-semibold">
               {jobs.length}
