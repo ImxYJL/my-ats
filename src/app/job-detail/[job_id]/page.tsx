@@ -1,13 +1,10 @@
 import { Content } from "@/frontend/components/jobDetail";
 
-type JobDetailPageParams = {
-  params: {
-    job_id: string;
-  };
-};
+type JobDetailPageParams = Promise<{ job_id: string }>;
 
-const JobDetailPage = async (props: JobDetailPageParams) => {
-  const jobId = Number(props.params.job_id);
+const JobDetailPage = async ({ params }: { params: JobDetailPageParams }) => {
+  const { job_id } = await params;
+  const jobId = Number(job_id);
 
   return <Content jobId={jobId} />;
 };
