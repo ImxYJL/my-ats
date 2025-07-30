@@ -16,19 +16,6 @@ import { fullApplicationSchema } from "@/libs/zod/applyForm";
 const ApplyForm = () => {
   const { state, dispatch } = useApplyFormState();
 
-  const result = fullApplicationSchema.safeParse(state);
-
-  if (!result.success) {
-    // ✅ 1. 에러 배열 접근: result.error.issues
-    console.log("🛑 유효성 검사 실패:");
-    console.table(
-      result.error.issues.map((issue) => ({
-        path: issue.path.join("."),
-        message: issue.message,
-      }))
-    );
-  }
-
   const isFormValid = fullApplicationSchema.safeParse(state).success;
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
@@ -41,9 +28,11 @@ const ApplyForm = () => {
       dispatch({ type: "SET_ERRORS", errors: {} });
       return;
     }
+
     const errors: FieldErrors = {};
     result.error.issues.forEach((issue) => {
       const key = issue.path[0] as keyof FieldErrors;
+      
       if (!errors[key]) errors[key] = [];
       errors[key]?.push(issue.message);
     });
