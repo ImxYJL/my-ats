@@ -13,7 +13,7 @@ interface ContentProps {
 startMockWorker();
 
 const Content = ({ jobId }: ContentProps) => {
-  const { data: jobDetail, isLoading } = useGetJobDetail(jobId);
+  const { data: jobDetail } = useGetJobDetail(jobId);
 
   return (
     <div className="min-h-screen bg-gray-50">

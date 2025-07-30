@@ -14,16 +14,34 @@ const LeftArrowButton = () => {
   );
 };
 
-const Header = () => {
+interface HeaderProps {
+  title?: string;
+  children?: React.ReactNode;
+}
+
+const Header = ({ children }: HeaderProps) => {
   return (
     <header className="bg-white border-b border-[color:var(--border)]">
       <div className="max-w-6xl mx-auto px-4 py-4">
         <div className="flex items-center gap-4">
           <LeftArrowButton />
+          <div>{children}</div>
         </div>
       </div>
     </header>
   );
 };
+
+// const Header = () => {
+//   return (
+//     <header className="bg-white border-b border-[color:var(--border)]">
+//       <div className="max-w-6xl mx-auto px-4 py-4">
+//         <div className="flex items-center gap-4">
+//           <LeftArrowButton />
+//         </div>
+//       </div>
+//     </header>
+//   );
+// };
 
 export default Header;
