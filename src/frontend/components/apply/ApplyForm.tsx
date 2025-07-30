@@ -12,8 +12,10 @@ import {
 import ResumeUploadCard from "./cards/ResumeUploadCard";
 import { useApplyFormState } from "@/frontend/providers/ApplyFormStateProvider";
 import { fullApplicationSchema } from "@/libs/zod/applyForm";
+import { useRouter } from "next/navigation";
 
 const ApplyForm = () => {
+  const router = useRouter();
   const { state, dispatch } = useApplyFormState();
 
   const isFormValid = fullApplicationSchema.safeParse(state).success;
@@ -25,14 +27,16 @@ const ApplyForm = () => {
 
     if (result.success) {
       console.log("제출 데이터:", result.data);
+
       dispatch({ type: "SET_ERRORS", errors: {} });
+      router.push("/apply-success");
       return;
     }
 
     const errors: FieldErrors = {};
     result.error.issues.forEach((issue) => {
       const key = issue.path[0] as keyof FieldErrors;
-      
+
       if (!errors[key]) errors[key] = [];
       errors[key]?.push(issue.message);
     });
