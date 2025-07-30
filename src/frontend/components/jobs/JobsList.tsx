@@ -1,6 +1,6 @@
 import JobItem from "./JobItem";
-import { useGetJobs } from "@/frontend/queries/jobs/useGetJobs";
 import { LoadingContent } from "../common";
+import { Job } from "@/types/jobs";
 
 const EmptyJobList = () => {
   return (
@@ -13,9 +13,12 @@ const EmptyJobList = () => {
   );
 };
 
-const JobsList = () => {
-  const { data: jobs, isLoading } = useGetJobs();
+interface JobsListProps {
+  isLoading: boolean;
+  filteredJobs: Job[];
+}
 
+const JobsList = ({ isLoading, filteredJobs: jobs }: JobsListProps) => {
   if (isLoading) {
     return <LoadingContent height="300px" />;
   }
