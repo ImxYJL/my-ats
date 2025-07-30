@@ -1,15 +1,13 @@
 import { Content } from "@/frontend/components/apply";
 
 interface ApplyPageProps {
-  params: {
-    job_id: string;
-  };
+  params: Record<string, string>;
 }
 
 const ApplyPage = async ({ params }: ApplyPageProps) => {
-  const { job_id: jobId } = params;
+  const jobId = Number(params.job_id);
 
-  return <Content jobId={Number(jobId)} />;
+  return <Content jobId={jobId} />;
 };
 
 export default ApplyPage;

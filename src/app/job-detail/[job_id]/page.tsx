@@ -1,12 +1,6 @@
 import { Content } from "@/frontend/components/jobDetail";
 
-interface JobDetailPageProps {
-  params: {
-    job_id: string;
-  };
-}
-
-const JobDetailPage = async ({ params }: JobDetailPageProps) => {
+const JobDetailPage = async ({ params }: { params: { job_id: string } }) => {
   const { job_id: jobId } = params;
 
   return <Content jobId={Number(jobId)} />;
