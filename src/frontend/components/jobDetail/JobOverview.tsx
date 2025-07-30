@@ -8,12 +8,15 @@ import {
 } from "@/constants/jobs";
 import { getExperienceLabel } from "../jobs/JobItem";
 import { JobDetail } from "@/types/jobDetail";
+import useApplyNavigation from "@/frontend/hooks/useApplyNavigation";
 
 interface JobOverviewProps {
   jobDetail: JobDetail;
 }
 
 export const JobOverview = ({ jobDetail }: JobOverviewProps) => {
+   const { goToApplyPage } = useApplyNavigation();
+   
   return (
     <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
       <h3 className="text-lg font-bold text-gray-900 mb-4">
@@ -37,6 +40,7 @@ export const JobOverview = ({ jobDetail }: JobOverviewProps) => {
 
       <Button
         styleType="primary"
+        onClick={() => goToApplyPage(jobDetail.id)}
         className="w-full bg-[--primary] hover:bg-[--primary-hover] text-[--primary-foreground] h-12 text-base font-semibold"
       >
         지원하기

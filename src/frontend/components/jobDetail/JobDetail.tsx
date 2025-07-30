@@ -5,6 +5,7 @@ import HiringProcess from "./HiringProcess";
 import { Share2 } from "lucide-react";
 import { useGetJobDetail } from "@/frontend/queries/jobDetail/useGetJobDetail";
 import type { JobDetail as JobDetailType } from "@/types/jobDetail";
+import useApplyNavigation from "@/frontend/hooks/useApplyNavigation";
 
 interface JobTitleProps {
   jobDetail: JobDetailType;
@@ -64,6 +65,7 @@ interface JobDetailProps {
 
 const JobDetail = ({ jobId }: JobDetailProps) => {
   const { data: jobDetail, isLoading } = useGetJobDetail(jobId);
+  const { goToApplyPage } = useApplyNavigation();
 
   if (isLoading) return <LoadingContent height="100vh" />;
   if (!jobDetail) return null;
@@ -78,6 +80,7 @@ const JobDetail = ({ jobId }: JobDetailProps) => {
       {/* 모바일 전용 하단 고정 버튼 */}
       <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 z-50">
         <Button
+          onClick={() => goToApplyPage(jobId)}
           styleType="primary"
           className="w-full bg-[--primary] hover:bg-[--primary-hover] text-[--primary-foreground] h-12 text-base font-semibold"
         >
