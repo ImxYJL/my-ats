@@ -8,7 +8,10 @@ const startMockWorker = async () => {
     return;
   }
 
-  if (process.env.NODE_ENV === "development") {
+  if (
+    process.env.NODE_ENV === "development" ||
+    process.env.NEXT_PUBLIC_USE_MSW === "true"
+  ) {
     const { worker } = await import("./browser");
     await worker.start();
     console.log("[MSW] Client-side mock worker started");
