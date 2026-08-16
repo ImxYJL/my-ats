@@ -7,13 +7,20 @@ import {
   ReactNode,
   useCallback,
 } from "react";
-import {
-  ApplicationFormValues,
-  FormState,
-  Action,
-  FieldErrors,
-} from "@/types/apply";
+import { ApplicationFormValues, FormState, Action } from "@/types/apply";
 import { fullApplicationSchema } from "@/libs/zod/applyForm";
+
+type Experience = ApplicationFormValues["experiences"][number];
+
+const createExperience = (id: string = crypto.randomUUID()): Experience => ({
+  id,
+  company: "",
+  position: "",
+  startDate: "",
+  endDate: "",
+  current: false,
+  description: "",
+});
 
 const initialState: FormState = {
   name: "",
@@ -21,17 +28,7 @@ const initialState: FormState = {
   phone: "",
   portfolioUrl: "",
   resumeFiles: [],
-  experiences: [
-    {
-      id: "1",
-      company: "",
-      position: "",
-      startDate: "",
-      endDate: "",
-      current: false,
-      description: "",
-    },
-  ],
+  experiences: [createExperience("1")],
   coverLetter: "",
   referralSource: "",
   agreedToTerms: false,
@@ -39,45 +36,45 @@ const initialState: FormState = {
   errors: {},
 };
 
+// 경력 배열 특화 로직: 폼 공통 상태와 추상화 레벨을 분리한다.
+function experiencesReducer(
+  experiences: Experience[],
+  action: Action
+): Experience[] {
+  switch (action.type) {
+    case "ADD_EXPERIENCE":
+      return [...experiences, createExperience()];
+    case "REMOVE_EXPERIENCE":
+      return experiences.filter((exp) => exp.id !== action.id);
+    case "UPDATE_EXPERIENCE":
+      return experiences.map((exp) =>
+        exp.id === action.id ? { ...exp, [action.key]: action.value } : exp
+      );
+    default:
+      return experiences;
+  }
+}
+
 function reducer(state: FormState, action: Action): FormState {
   switch (action.type) {
+    // 폼 공통: 단순 필드 업데이트 / 에러 세팅
     case "UPDATE":
       return {
         ...state,
         [action.field]: action.value,
       };
-    case "ADD_EXPERIENCE":
-      return {
-        ...state,
-        experiences: [
-          ...state.experiences,
-          {
-            id: crypto.randomUUID(),
-            company: "",
-            position: "",
-            startDate: "",
-            endDate: "",
-            current: false,
-            description: "",
-          },
-        ],
-      };
-    case "REMOVE_EXPERIENCE":
-      return {
-        ...state,
-        experiences: state.experiences.filter((exp) => exp.id !== action.id),
-      };
-    case "UPDATE_EXPERIENCE":
-      return {
-        ...state,
-        experiences: state.experiences.map((exp) =>
-          exp.id === action.id ? { ...exp, [action.key]: action.value } : exp
-        ),
-      };
     case "SET_ERRORS":
       return {
         ...state,
         errors: action.errors,
+      };
+    // 경력 배열: 특화 리듀서에 위임
+    case "ADD_EXPERIENCE":
+    case "REMOVE_EXPERIENCE":
+    case "UPDATE_EXPERIENCE":
+      return {
+        ...state,
+        experiences: experiencesReducer(state.experiences, action),
       };
     default:
       return state;
@@ -133,12 +130,14 @@ export const ApplyFormStateProvider = ({
       return true;
     }
 
-    const errors: FieldErrors = {};
+    // string 키로만 인덱싱하는 Record에 모은 뒤 FieldErrors로 넘긴다.
+    // (issue.path[0]은 string | number | symbol 이라 keyof 인덱싱은 symbol 에러를 유발)
+    const errors: Record<string, string[]> = {};
     result.error.issues.forEach((issue) => {
-      const key = issue.path[0] as keyof FieldErrors;
+      const key = issue.path[0];
+      if (typeof key !== "string") return;
 
-      if (!errors[key]) errors[key] = [];
-      errors[key]!.push(issue.message);
+      (errors[key] ??= []).push(issue.message);
     });
 
     dispatch({ type: "SET_ERRORS", errors });

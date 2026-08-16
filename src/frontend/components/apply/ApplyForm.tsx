@@ -1,6 +1,5 @@
 "use client";
 
-import { FieldErrors } from "@/types/apply";
 import { Button } from "../common";
 import {
   AdditionalQuestionCard,
@@ -16,32 +15,19 @@ import { useRouter } from "next/navigation";
 
 const ApplyForm = () => {
   const router = useRouter();
-  const { state, dispatch } = useApplyFormState();
+  const { state, validateForm } = useApplyFormState();
 
   const isFormValid = fullApplicationSchema.safeParse(state).success;
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    const result = fullApplicationSchema.safeParse(state);
-
-    if (result.success) {
-      console.log("제출 데이터:", result.data);
-
-      dispatch({ type: "SET_ERRORS", errors: {} });
+    // 검증 로직은 프로바이더의 validateForm으로 일원화
+    if (validateForm()) {
       router.push("/apply-success");
       return;
     }
 
-    const errors: FieldErrors = {};
-    result.error.issues.forEach((issue) => {
-      const key = issue.path[0] as keyof FieldErrors;
-
-      if (!errors[key]) errors[key] = [];
-      errors[key]?.push(issue.message);
-    });
-
-    dispatch({ type: "SET_ERRORS", errors });
     alert("입력하지 않은 필수 항목이 있습니다.");
   };
 
