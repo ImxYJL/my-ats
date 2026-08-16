@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  createContext,
-  useReducer,
-  useContext,
-  ReactNode,
-  useCallback,
-} from "react";
+import { createContext, useReducer, useContext, ReactNode } from "react";
 import {
   ApplicationFormValues,
   FormState,
@@ -148,61 +142,52 @@ export const ApplyFormStateProvider = ({
   const [state, dispatch] = useReducer(reducer, initialState);
 
   // 필드 단위 검증 + 에러 세팅. 통로마다 복붙하지 않도록 한 곳에 둔다.
-  const setFieldErrors = useCallback(
-    <K extends keyof ApplicationFormValues>(
-      field: K,
-      value: ApplicationFormValues[K]
-    ) => {
-      const shape = fullApplicationSchema.shape[field];
-      if (!shape) return;
+  const setFieldErrors = <K extends keyof ApplicationFormValues>(
+    field: K,
+    value: ApplicationFormValues[K]
+  ) => {
+    const shape = fullApplicationSchema.shape[field];
+    if (!shape) return;
 
-      const result = shape.safeParse(value);
-      dispatch({
-        type: "SET_ERRORS",
-        errors: {
-          ...state.errors,
-          [field]: result.success
-            ? []
-            : result.error.issues.map((i) => i.message),
-        },
-      });
-    },
-    [state.errors]
-  );
+    const result = shape.safeParse(value);
+    dispatch({
+      type: "SET_ERRORS",
+      errors: {
+        ...state.errors,
+        [field]: result.success
+          ? []
+          : result.error.issues.map((i) => i.message),
+      },
+    });
+  };
 
   // 평평한 필드: 상태 변경 + 검증
   // 제출을 한 번 한 뒤에만 실시간 검증(reValidate), 그 전엔 조용히 값만 반영
-  const handleChange = useCallback(
-    <K extends keyof ApplicationFormValues>(
-      field: K,
-      value: ApplicationFormValues[K]
-    ) => {
-      dispatch({ type: "UPDATE", field, value });
-      if (state.hasSubmitted) setFieldErrors(field, value);
-    },
-    [setFieldErrors, state.hasSubmitted]
-  );
+  const handleChange = <K extends keyof ApplicationFormValues>(
+    field: K,
+    value: ApplicationFormValues[K]
+  ) => {
+    dispatch({ type: "UPDATE", field, value });
+    if (state.hasSubmitted) setFieldErrors(field, value);
+  };
 
   // 경력: 일반 필드와 마찬가지로 상태 변경 후 검증까지 태운다.
   // 단, 입력 중에는 '방금 바꾼 필드'의 에러만 갱신해 항목 전체가 빨개지지 않게 한다.
   // (제출 시 validateForm이 전체를 한 번에 노출)
-  const runExperienceAction = useCallback(
-    (action: Action) => {
-      const nextExperiences = experiencesReducer(state.experiences, action);
-      dispatch(action);
+  const runExperienceAction = (action: Action) => {
+    const nextExperiences = experiencesReducer(state.experiences, action);
+    dispatch(action);
 
-      if (state.hasSubmitted && action.type === "UPDATE_EXPERIENCE") {
-        const itemErrors = validateExperiences(nextExperiences)[action.id];
-        dispatch({
-          type: "SET_EXPERIENCE_FIELD_ERROR",
-          id: action.id,
-          field: action.key,
-          messages: itemErrors?.[action.key] ?? [],
-        });
-      }
-    },
-    [state.experiences, state.hasSubmitted]
-  );
+    if (state.hasSubmitted && action.type === "UPDATE_EXPERIENCE") {
+      const itemErrors = validateExperiences(nextExperiences)[action.id];
+      dispatch({
+        type: "SET_EXPERIENCE_FIELD_ERROR",
+        id: action.id,
+        field: action.key,
+        messages: itemErrors?.[action.key] ?? [],
+      });
+    }
+  };
 
   const validateForm = () => {
     const result = fullApplicationSchema.safeParse(state);
