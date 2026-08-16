@@ -41,6 +41,7 @@ const initialState: FormState = {
   agreedToPrivacy: false,
   errors: {},
   experienceErrors: {},
+  hasSubmitted: false,
 };
 
 // 경력 배열 특화 로직: 폼 공통 상태와 추상화 레벨을 분리한다.
@@ -110,6 +111,11 @@ function reducer(state: FormState, action: Action): FormState {
           },
         },
       };
+    case "MARK_SUBMITTED":
+      return {
+        ...state,
+        hasSubmitted: true,
+      };
     // 경력 배열: 특화 리듀서에 위임
     case "ADD_EXPERIENCE":
     case "REMOVE_EXPERIENCE":
@@ -165,15 +171,16 @@ export const ApplyFormStateProvider = ({
   );
 
   // 평평한 필드: 상태 변경 + 검증
+  // 제출을 한 번 한 뒤에만 실시간 검증(reValidate), 그 전엔 조용히 값만 반영
   const handleChange = useCallback(
     <K extends keyof ApplicationFormValues>(
       field: K,
       value: ApplicationFormValues[K]
     ) => {
       dispatch({ type: "UPDATE", field, value });
-      setFieldErrors(field, value);
+      if (state.hasSubmitted) setFieldErrors(field, value);
     },
-    [setFieldErrors]
+    [setFieldErrors, state.hasSubmitted]
   );
 
   // 경력: 일반 필드와 마찬가지로 상태 변경 후 검증까지 태운다.
@@ -184,7 +191,7 @@ export const ApplyFormStateProvider = ({
       const nextExperiences = experiencesReducer(state.experiences, action);
       dispatch(action);
 
-      if (action.type === "UPDATE_EXPERIENCE") {
+      if (state.hasSubmitted && action.type === "UPDATE_EXPERIENCE") {
         const itemErrors = validateExperiences(nextExperiences)[action.id];
         dispatch({
           type: "SET_EXPERIENCE_FIELD_ERROR",
@@ -194,11 +201,14 @@ export const ApplyFormStateProvider = ({
         });
       }
     },
-    [state.experiences]
+    [state.experiences, state.hasSubmitted]
   );
 
   const validateForm = () => {
     const result = fullApplicationSchema.safeParse(state);
+
+    // 이후부터 실시간 검증(reValidate)이 켜지도록 제출 시도를 기록
+    dispatch({ type: "MARK_SUBMITTED" });
 
     dispatch({
       type: "SET_EXPERIENCE_ERRORS",

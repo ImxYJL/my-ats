@@ -16,6 +16,8 @@ export type ExperienceErrors = Record<string, ExperienceItemErrors>;
 export type FormState = z.infer<typeof stateSchema> & {
   errors: FieldErrors;
   experienceErrors: ExperienceErrors;
+  // 한 번 제출을 시도했는지 판단
+  hasSubmitted: boolean;
 };
 
 export type UpdateAction<K extends keyof FormState> = {
@@ -58,6 +60,10 @@ export type SetExperienceFieldErrorAction = {
   messages: string[];
 };
 
+export type MarkSubmittedAction = {
+  type: "MARK_SUBMITTED";
+};
+
 export type Action =
   | UpdateAction<keyof FormState>
   | AddExperienceAction
@@ -65,4 +71,5 @@ export type Action =
   | UpdateExperienceAction
   | SetErrorsAction
   | SetExperienceErrorsAction
-  | SetExperienceFieldErrorAction;
+  | SetExperienceFieldErrorAction
+  | MarkSubmittedAction;

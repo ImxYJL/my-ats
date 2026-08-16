@@ -10,14 +10,11 @@ import {
 } from "./cards";
 import ResumeUploadCard from "./cards/ResumeUploadCard";
 import { useApplyFormState } from "@/frontend/providers/ApplyFormStateProvider";
-import { fullApplicationSchema } from "@/libs/zod/applyForm";
 import { useRouter } from "next/navigation";
 
 const ApplyForm = () => {
   const router = useRouter();
-  const { state, validateForm } = useApplyFormState();
-
-  const isFormValid = fullApplicationSchema.safeParse(state).success;
+  const { validateForm } = useApplyFormState();
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -43,8 +40,7 @@ const ApplyForm = () => {
       <div className="flex justify-center pt-6">
         <Button
           type="submit"
-          disabled={!isFormValid}
-          className="w-full md:w-auto px-12 py-3 bg-green-600 hover:bg-green-700 disabled:bg-gray-300 text-white font-semibold"
+          className="w-full md:w-auto px-12 py-3 bg-green-600 hover:bg-green-700 text-white font-semibold"
         >
           지원서 제출하기
         </Button>
