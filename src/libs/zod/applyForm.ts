@@ -21,51 +21,63 @@ export const resumeSchema = z.object({
   ),
 });
 
+export const experienceItemSchema = z
+  .object({
+    id: z.string(),
+    company: z.string(),
+    position: z.string(),
+    startDate: z.string(),
+    endDate: z.string().optional(),
+    current: z.boolean(),
+    description: z.string().optional(),
+  })
+  .superRefine((exp, ctx) => {
+    // 항목이 통째로 비어 있으면 유효(선택 입력)
+    const isEmpty = [
+      exp.company,
+      exp.position,
+      exp.startDate,
+      exp.endDate ?? "",
+      exp.description ?? "",
+    ].every((v) => v.trim().length === 0);
+
+    if (isEmpty) return;
+
+    // 값이 하나라도 있으면 필수 필드를 개별 검사 → 필드 단위 이슈 발생
+    // (배열 안 항목이라 Zod가 path 앞에 experiences 인덱스를 자동으로 붙여줌)
+    if (exp.company.trim().length === 0)
+      ctx.addIssue({
+        code: "custom",
+        path: ["company"],
+        message: "회사명을 입력해주세요.",
+      });
+
+    if (exp.position.trim().length === 0)
+      ctx.addIssue({
+        code: "custom",
+        path: ["position"],
+        message: "직책/직무를 입력해주세요.",
+      });
+
+    if (exp.startDate.trim().length === 0)
+      ctx.addIssue({
+        code: "custom",
+        path: ["startDate"],
+        message: "시작일을 입력해주세요.",
+      });
+
+    const hasEndDate =
+      exp.current || (!!exp.endDate && exp.endDate.trim().length > 0);
+    if (!hasEndDate)
+      ctx.addIssue({
+        code: "custom",
+        path: ["endDate"],
+        message: "종료일을 입력하거나 현재 재직중을 선택해주세요.",
+      });
+  });
+
 export const experienceSchema = z.object({
-  experiences: z
-    .array(
-      z.object({
-        id: z.string(),
-        company: z.string(),
-        position: z.string(),
-        startDate: z.string(),
-        endDate: z.string().optional(),
-        current: z.boolean(),
-        description: z.string().optional(),
-      })
-    )
-    .refine(
-      (experiences) => {
-        // 아예 빈 값은 유효
-        const allEmpty = experiences.every((exp) =>
-          [
-            exp.company,
-            exp.position,
-            exp.startDate,
-            exp.endDate ?? "",
-            exp.description ?? "",
-          ].every((v) => v.trim().length === 0)
-        );
-
-        if (allEmpty) return true;
-
-        // 아니면 모든 항목에 필수값이 다 들어가 있어야 통과
-        return experiences.every((exp) => {
-          const hasAllRequired =
-            exp.company.trim().length > 0 &&
-            exp.position.trim().length > 0 &&
-            exp.startDate.trim().length > 0;
-
-          const hasEndDate =
-            exp.current || (!!exp.endDate && exp.endDate.trim().length > 0);
-
-          return hasAllRequired && hasEndDate;
-        });
-      },
-      {
-        message: "입력한 경력 항목에 필수 정보가 누락되어 있습니다.",
-      }
-    ),
+  experiences: z.array(experienceItemSchema),
 });
 
 export const coverLetterSchema = z.object({

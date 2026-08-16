@@ -7,7 +7,13 @@ import {
   ReactNode,
   useCallback,
 } from "react";
-import { ApplicationFormValues, FormState, Action } from "@/types/apply";
+import {
+  ApplicationFormValues,
+  FormState,
+  Action,
+  ExperienceErrors,
+  ExperienceField,
+} from "@/types/apply";
 import { fullApplicationSchema } from "@/libs/zod/applyForm";
 
 type Experience = ApplicationFormValues["experiences"][number];
@@ -34,6 +40,7 @@ const initialState: FormState = {
   agreedToTerms: false,
   agreedToPrivacy: false,
   errors: {},
+  experienceErrors: {},
 };
 
 // 경력 배열 특화 로직: 폼 공통 상태와 추상화 레벨을 분리한다.
@@ -55,6 +62,25 @@ function experiencesReducer(
   }
 }
 
+function validateExperiences(experiences: Experience[]): ExperienceErrors {
+  const result = fullApplicationSchema.shape.experiences.safeParse(experiences);
+  const errors: ExperienceErrors = {};
+  if (result.success) return errors;
+
+  result.error.issues.forEach((issue) => {
+    const [index, field] = issue.path;
+    if (typeof index !== "number" || typeof field !== "string") return;
+
+    const exp = experiences[index];
+    if (!exp) return;
+
+    const itemErrors = (errors[exp.id] ??= {});
+    (itemErrors[field as ExperienceField] ??= []).push(issue.message);
+  });
+
+  return errors;
+}
+
 function reducer(state: FormState, action: Action): FormState {
   switch (action.type) {
     // 폼 공통: 단순 필드 업데이트 / 에러 세팅
@@ -67,6 +93,22 @@ function reducer(state: FormState, action: Action): FormState {
       return {
         ...state,
         errors: action.errors,
+      };
+    case "SET_EXPERIENCE_ERRORS":
+      return {
+        ...state,
+        experienceErrors: action.experienceErrors,
+      };
+    case "SET_EXPERIENCE_FIELD_ERROR":
+      return {
+        ...state,
+        experienceErrors: {
+          ...state.experienceErrors,
+          [action.id]: {
+            ...state.experienceErrors[action.id],
+            [action.field]: action.messages,
+          },
+        },
       };
     // 경력 배열: 특화 리듀서에 위임
     case "ADD_EXPERIENCE":
@@ -134,29 +176,47 @@ export const ApplyFormStateProvider = ({
     [setFieldErrors]
   );
 
-  // 경력: handleChange와 대칭. 순수 리듀서로 다음 배열을 미리 구해 검증까지 태운다.
+  // 경력: 일반 필드와 마찬가지로 상태 변경 후 검증까지 태운다.
+  // 단, 입력 중에는 '방금 바꾼 필드'의 에러만 갱신해 항목 전체가 빨개지지 않게 한다.
+  // (제출 시 validateForm이 전체를 한 번에 노출)
   const runExperienceAction = useCallback(
     (action: Action) => {
       const nextExperiences = experiencesReducer(state.experiences, action);
       dispatch(action);
-      setFieldErrors("experiences", nextExperiences);
+
+      if (action.type === "UPDATE_EXPERIENCE") {
+        const itemErrors = validateExperiences(nextExperiences)[action.id];
+        dispatch({
+          type: "SET_EXPERIENCE_FIELD_ERROR",
+          id: action.id,
+          field: action.key,
+          messages: itemErrors?.[action.key] ?? [],
+        });
+      }
     },
-    [state.experiences, setFieldErrors]
+    [state.experiences]
   );
 
   const validateForm = () => {
     const result = fullApplicationSchema.safeParse(state);
+
+    dispatch({
+      type: "SET_EXPERIENCE_ERRORS",
+      experienceErrors: validateExperiences(state.experiences),
+    });
+
     if (result.success) {
       dispatch({ type: "SET_ERRORS", errors: {} });
       return true;
     }
 
-    // string 키로만 인덱싱하는 Record에 모은 뒤 FieldErrors로 넘긴다.
+    // 평평한 필드만 수집
     // (issue.path[0]은 string | number | symbol 이라 keyof 인덱싱은 symbol 에러를 유발)
     const errors: Record<string, string[]> = {};
     result.error.issues.forEach((issue) => {
       const key = issue.path[0];
-      if (typeof key !== "string") return;
+      // 경력은 위에서 별도 처리하므로 제외
+      if (typeof key !== "string" || key === "experiences") return;
 
       (errors[key] ??= []).push(issue.message);
     });

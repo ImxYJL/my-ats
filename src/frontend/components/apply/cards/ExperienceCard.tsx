@@ -55,6 +55,7 @@ const ExperienceCard = () => {
                 onChange={(e) =>
                   updateExperience(exp.id, "company", e.target.value)
                 }
+                errorMessage={state.experienceErrors[exp.id]?.company?.[0]}
               />
               <InputField
                 id={`position-${exp.id}`}
@@ -63,6 +64,7 @@ const ExperienceCard = () => {
                 onChange={(e) =>
                   updateExperience(exp.id, "position", e.target.value)
                 }
+                errorMessage={state.experienceErrors[exp.id]?.position?.[0]}
               />
             </div>
 
@@ -76,6 +78,7 @@ const ExperienceCard = () => {
                 onChange={(e) =>
                   updateExperience(exp.id, "startDate", e.target.value)
                 }
+                errorMessage={state.experienceErrors[exp.id]?.startDate?.[0]}
               />
               <InputField
                 id={`end-${exp.id}`}
@@ -86,6 +89,7 @@ const ExperienceCard = () => {
                   updateExperience(exp.id, "endDate", e.target.value)
                 }
                 disabled={exp.current}
+                errorMessage={state.experienceErrors[exp.id]?.endDate?.[0]}
               />
               <CheckboxField
                 id={`current-${exp.id}`}
@@ -109,12 +113,6 @@ const ExperienceCard = () => {
             />
           </div>
         ))}
-
-        {state.errors.experiences?.length ? (
-          <p className="text-sm text-red-500">
-            {state.errors.experiences[0]}
-          </p>
-        ) : null}
       </CardContent>
     </Card>
   );
