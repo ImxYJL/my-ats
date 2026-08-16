@@ -4,14 +4,14 @@ import { ApplicationFormValues } from "@/types/apply";
 type ExperienceField = keyof ApplicationFormValues["experiences"][number];
 
 export const useExperienceActions = () => {
-  const { dispatch } = useApplyFormState();
+  const { runExperienceAction } = useApplyFormState();
 
   const addExperience = () => {
-    dispatch({ type: "ADD_EXPERIENCE" });
+    runExperienceAction({ type: "ADD_EXPERIENCE" });
   };
 
   const removeExperience = (id: string) => {
-    dispatch({ type: "REMOVE_EXPERIENCE", id });
+    runExperienceAction({ type: "REMOVE_EXPERIENCE", id });
   };
 
   const updateExperience = (
@@ -19,7 +19,7 @@ export const useExperienceActions = () => {
     key: ExperienceField,
     value: ApplicationFormValues["experiences"][number][ExperienceField]
   ) => {
-    dispatch({ type: "UPDATE_EXPERIENCE", id, key, value });
+    runExperienceAction({ type: "UPDATE_EXPERIENCE", id, key, value });
   };
 
   return {

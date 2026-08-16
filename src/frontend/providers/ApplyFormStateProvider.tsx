@@ -88,6 +88,7 @@ const ApplyFormContext = createContext<{
     field: K,
     value: ApplicationFormValues[K]
   ) => void;
+  runExperienceAction: (action: Action) => void;
   validateForm: () => boolean;
 } | null>(null);
 
@@ -98,29 +99,49 @@ export const ApplyFormStateProvider = ({
 }) => {
   const [state, dispatch] = useReducer(reducer, initialState);
 
+  // 필드 단위 검증 + 에러 세팅. 통로마다 복붙하지 않도록 한 곳에 둔다.
+  const setFieldErrors = useCallback(
+    <K extends keyof ApplicationFormValues>(
+      field: K,
+      value: ApplicationFormValues[K]
+    ) => {
+      const shape = fullApplicationSchema.shape[field];
+      if (!shape) return;
+
+      const result = shape.safeParse(value);
+      dispatch({
+        type: "SET_ERRORS",
+        errors: {
+          ...state.errors,
+          [field]: result.success
+            ? []
+            : result.error.issues.map((i) => i.message),
+        },
+      });
+    },
+    [state.errors]
+  );
+
+  // 평평한 필드: 상태 변경 + 검증
   const handleChange = useCallback(
     <K extends keyof ApplicationFormValues>(
       field: K,
       value: ApplicationFormValues[K]
     ) => {
       dispatch({ type: "UPDATE", field, value });
-
-      // 유효성 검사 (필드 단위)
-      const shape = fullApplicationSchema.shape[field];
-      if (shape) {
-        const result = shape.safeParse(value);
-        dispatch({
-          type: "SET_ERRORS",
-          errors: {
-            ...state.errors,
-            [field]: result.success
-              ? []
-              : result.error.issues.map((i) => i.message),
-          },
-        });
-      }
+      setFieldErrors(field, value);
     },
-    [state.errors]
+    [setFieldErrors]
+  );
+
+  // 경력: handleChange와 대칭. 순수 리듀서로 다음 배열을 미리 구해 검증까지 태운다.
+  const runExperienceAction = useCallback(
+    (action: Action) => {
+      const nextExperiences = experiencesReducer(state.experiences, action);
+      dispatch(action);
+      setFieldErrors("experiences", nextExperiences);
+    },
+    [state.experiences, setFieldErrors]
   );
 
   const validateForm = () => {
@@ -146,7 +167,7 @@ export const ApplyFormStateProvider = ({
 
   return (
     <ApplyFormContext.Provider
-      value={{ state, dispatch, handleChange, validateForm }}
+      value={{ state, dispatch, handleChange, runExperienceAction, validateForm }}
     >
       {children}
     </ApplyFormContext.Provider>

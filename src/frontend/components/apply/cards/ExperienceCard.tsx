@@ -109,6 +109,12 @@ const ExperienceCard = () => {
             />
           </div>
         ))}
+
+        {state.errors.experiences?.length ? (
+          <p className="text-sm text-red-500">
+            {state.errors.experiences[0]}
+          </p>
+        ) : null}
       </CardContent>
     </Card>
   );
