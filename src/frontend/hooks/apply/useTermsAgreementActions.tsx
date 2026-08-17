@@ -1,22 +1,14 @@
 import { useApplyFormState } from "@/frontend/providers/ApplyFormStateProvider";
 
 export const useTermsAgreementActions = () => {
-  const { dispatch } = useApplyFormState();
+  const { handleChange } = useApplyFormState();
 
   const setAgreedToTerms = (checked: boolean) => {
-    dispatch({
-      type: "UPDATE",
-      field: "agreedToTerms",
-      value: checked,
-    });
+    handleChange("agreedToTerms", checked);
   };
 
   const setAgreedToPrivacy = (checked: boolean) => {
-    dispatch({
-      type: "UPDATE",
-      field: "agreedToPrivacy",
-      value: checked,
-    });
+    handleChange("agreedToPrivacy", checked);
   };
 
   return {

@@ -78,7 +78,7 @@ function validateExperiences(experiences: Experience[]): ExperienceErrors {
 
 function reducer(state: FormState, action: Action): FormState {
   switch (action.type) {
-    // 폼 공통: 단순 필드 업데이트 / 에러 세팅
+    // 폼 공통: 1단 필드 업데이트 / 에러 세팅
     case "UPDATE":
       return {
         ...state,
@@ -114,10 +114,9 @@ function reducer(state: FormState, action: Action): FormState {
 
 const ApplyFormContext = createContext<{
   state: FormState;
-  dispatch: React.Dispatch<Action>;
   handleChange: <K extends keyof ApplicationFormValues>(
     field: K,
-    value: ApplicationFormValues[K]
+    value: FormState[K]
   ) => void;
   runExperienceAction: (action: Action) => void;
   validateForm: () => boolean;
@@ -130,11 +129,11 @@ export const ApplyFormStateProvider = ({
 }) => {
   const [state, dispatch] = useReducer(reducer, initialState);
 
-  // 평평한 필드: 상태 변경 + 검증.
+  // 1단 필드: 상태 변경 + 검증.
   // 제출을 한 번 한 뒤에만 실시간 검증(reValidate), 그 전엔 조용히 값만 반영.
   const handleChange = <K extends keyof ApplicationFormValues>(
     field: K,
-    value: ApplicationFormValues[K]
+    value: FormState[K]
   ) => {
     dispatch({ type: "UPDATE", field, value });
     if (!state.hasSubmitted) return;
@@ -184,7 +183,7 @@ export const ApplyFormStateProvider = ({
       return true;
     }
 
-    // 평평한 필드만 수집
+    // 1단 필드만 수집
     // (issue.path[0]은 string | number | symbol 이라 keyof 인덱싱은 symbol 에러를 유발)
     const errors: Record<string, string[]> = {};
     result.error.issues.forEach((issue) => {
@@ -201,7 +200,7 @@ export const ApplyFormStateProvider = ({
 
   return (
     <ApplyFormContext.Provider
-      value={{ state, dispatch, handleChange, runExperienceAction, validateForm }}
+      value={{ state, handleChange, runExperienceAction, validateForm }}
     >
       {children}
     </ApplyFormContext.Provider>

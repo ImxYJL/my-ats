@@ -5,15 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "../Card";
 import { SelectField } from "../../common/form";
 
 const AdditionalQuestionCard = () => {
-  const { state, dispatch } = useApplyFormState();
-
-  const handleInputChange = (field: "referralSource", value: string) => {
-    dispatch({
-      type: "UPDATE",
-      field,
-      value,
-    });
-  };
+  const { state, handleChange } = useApplyFormState();
 
   return (
     <Card>
@@ -25,7 +17,7 @@ const AdditionalQuestionCard = () => {
           id="referral-source"
           label="채용공고를 어떻게 알게 되셨나요?"
           value={state.referralSource}
-          onChange={(value) => handleInputChange("referralSource", value)}
+          onChange={(value) => handleChange("referralSource", value)}
           errorMessage={state.errors.referralSource?.[0]}
           options={[
             { value: "company-website", label: "회사 홈페이지" },

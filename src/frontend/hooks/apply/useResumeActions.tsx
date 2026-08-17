@@ -1,26 +1,20 @@
 import { useApplyFormState } from "@/frontend/providers/ApplyFormStateProvider";
 
 export const useResumeActions = () => {
-  const { state, dispatch } = useApplyFormState();
+  const { state, handleChange } = useApplyFormState();
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (files) {
-      const newFiles = Array.from(files);
-      dispatch({
-        type: "UPDATE",
-        field: "resumeFiles",
-        value: [...state.resumeFiles, ...newFiles],
-      });
+      handleChange("resumeFiles", [...state.resumeFiles, ...Array.from(files)]);
     }
   };
 
   const removeFile = (index: number) => {
-    dispatch({
-      type: "UPDATE",
-      field: "resumeFiles",
-      value: state.resumeFiles.filter((_, i) => i !== index),
-    });
+    handleChange(
+      "resumeFiles",
+      state.resumeFiles.filter((_, i) => i !== index)
+    );
   };
 
   return {
