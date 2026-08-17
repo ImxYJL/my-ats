@@ -38,7 +38,8 @@ const initialState: FormState = {
   hasSubmitted: false,
 };
 
-// 경력 배열 특화 로직: 폼 공통 상태와 추상화 레벨을 분리한다.
+// experiences 배열(데이터)만 만들어 반환한다.
+// 경력 에러(experienceErrors)는 여기서 다루지 않고 상위 리듀서가 세팅한다.
 function experiencesReducer(
   experiences: Experience[],
   action: Action
@@ -89,6 +90,8 @@ function reducer(state: FormState, action: Action): FormState {
         ...state,
         errors: action.errors,
       };
+    // 경력 '에러'는 experiences 배열이 아니라 experienceErrors를 건드리므로
+    // experiencesReducer가 아니라 여기(SET_ERRORS와 같은 레벨)에서 처리한다.
     case "SET_EXPERIENCE_ERRORS":
       return {
         ...state,
@@ -99,7 +102,7 @@ function reducer(state: FormState, action: Action): FormState {
         ...state,
         hasSubmitted: true,
       };
-    // 경력 배열: 특화 리듀서에 위임
+    // experiences 배열(데이터) 변경만 experiencesReducer에 위임
     case "ADD_EXPERIENCE":
     case "REMOVE_EXPERIENCE":
     case "UPDATE_EXPERIENCE":
