@@ -94,17 +94,6 @@ function reducer(state: FormState, action: Action): FormState {
         ...state,
         experienceErrors: action.experienceErrors,
       };
-    case "SET_EXPERIENCE_FIELD_ERROR":
-      return {
-        ...state,
-        experienceErrors: {
-          ...state.experienceErrors,
-          [action.id]: {
-            ...state.experienceErrors[action.id],
-            [action.field]: action.messages,
-          },
-        },
-      };
     case "MARK_SUBMITTED":
       return {
         ...state,
@@ -141,11 +130,15 @@ export const ApplyFormStateProvider = ({
 }) => {
   const [state, dispatch] = useReducer(reducer, initialState);
 
-  // 필드 단위 검증 + 에러 세팅. 통로마다 복붙하지 않도록 한 곳에 둔다.
-  const setFieldErrors = <K extends keyof ApplicationFormValues>(
+  // 평평한 필드: 상태 변경 + 검증.
+  // 제출을 한 번 한 뒤에만 실시간 검증(reValidate), 그 전엔 조용히 값만 반영.
+  const handleChange = <K extends keyof ApplicationFormValues>(
     field: K,
     value: ApplicationFormValues[K]
   ) => {
+    dispatch({ type: "UPDATE", field, value });
+    if (!state.hasSubmitted) return;
+
     const shape = fullApplicationSchema.shape[field];
     if (!shape) return;
 
@@ -161,30 +154,16 @@ export const ApplyFormStateProvider = ({
     });
   };
 
-  // 평평한 필드: 상태 변경 + 검증
-  // 제출을 한 번 한 뒤에만 실시간 검증(reValidate), 그 전엔 조용히 값만 반영
-  const handleChange = <K extends keyof ApplicationFormValues>(
-    field: K,
-    value: ApplicationFormValues[K]
-  ) => {
-    dispatch({ type: "UPDATE", field, value });
-    if (state.hasSubmitted) setFieldErrors(field, value);
-  };
-
-  // 경력: 일반 필드와 마찬가지로 상태 변경 후 검증까지 태운다.
-  // 단, 입력 중에는 '방금 바꾼 필드'의 에러만 갱신해 항목 전체가 빨개지지 않게 한다.
-  // (제출 시 validateForm이 전체를 한 번에 노출)
+  // 경력: 상태를 바꾸고, 제출 이후에만 경력 전체를 재검증한다.
+  // (항목 내부 교차 규칙 current↔endDate 때문에 필드 단위가 아니라 전체 재검증)
   const runExperienceAction = (action: Action) => {
     const nextExperiences = experiencesReducer(state.experiences, action);
     dispatch(action);
 
-    if (state.hasSubmitted && action.type === "UPDATE_EXPERIENCE") {
-      const itemErrors = validateExperiences(nextExperiences)[action.id];
+    if (state.hasSubmitted) {
       dispatch({
-        type: "SET_EXPERIENCE_FIELD_ERROR",
-        id: action.id,
-        field: action.key,
-        messages: itemErrors?.[action.key] ?? [],
+        type: "SET_EXPERIENCE_ERRORS",
+        experienceErrors: validateExperiences(nextExperiences),
       });
     }
   };

@@ -52,14 +52,6 @@ export type SetExperienceErrorsAction = {
   experienceErrors: ExperienceErrors;
 };
 
-// 방금 바꾼 경력 필드 에러 중 하나만 갱신 
-export type SetExperienceFieldErrorAction = {
-  type: "SET_EXPERIENCE_FIELD_ERROR";
-  id: string;
-  field: ExperienceField;
-  messages: string[];
-};
-
 export type MarkSubmittedAction = {
   type: "MARK_SUBMITTED";
 };
@@ -71,5 +63,4 @@ export type Action =
   | UpdateExperienceAction
   | SetErrorsAction
   | SetExperienceErrorsAction
-  | SetExperienceFieldErrorAction
   | MarkSubmittedAction;
